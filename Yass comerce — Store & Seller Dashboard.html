@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yass comerce — Store & Seller Dashboard</title>
+
+    <!-- Google Fonts: Cairo (Arabic) & Plus Jakarta Sans (French / English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Ensure smooth vertical scrolling across desktop and mobile without accidental horizontal overflow */
+        html, body {
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: clip;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* Lock vertical scroll only when an active modal or cart drawer is open */
+        body.overlay-locked {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-violet-600 selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- Top Navigation Bar                                        -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- Brand Identity -->
+            <div id="brand-logo" class="flex items-center gap-3 cursor-pointer select-none group min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform shrink-0">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-slate-900 via-violet-700 to-emerald-600 bg-clip-text text-transparent truncate">
+                        Yass comerce
+                    </h1>
+                    <p id="header-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">تسوق بذكاء وأدر مخزونك وطلباتك بوضوح</p>
+                </div>
+            </div>
+
+            <!-- Language Switcher, View Switcher, Cart Button -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <!-- AR / FR / EN Switcher -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200/80">
+                    <button type="button" data-lang="ar" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-white text-violet-700 shadow-2xs cursor-pointer">AR</button>
+                    <button type="button" data-lang="fr" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900 cursor-pointer">FR</button>
+                    <button type="button" data-lang="en" class="lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900 cursor-pointer">EN</button>
+                </div>
+
+                <!-- Buyer Storefront vs Seller Dashboard Switcher -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200/80">
+                    <button type="button" id="btn-view-store" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-violet-700 shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span data-i18n="navStore">المتجر</span>
+                    </button>
+                    <button type="button" id="btn-view-vendor" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span data-i18n="navVendor">لوحة البائع</span>
+                    </button>
+                </div>
+
+                <!-- Slide-over Cart Button -->
+                <button type="button" id="cart-toggle-btn" class="relative p-2.5 sm:p-3 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 transition-colors border border-violet-200/70 cursor-pointer">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center shadow-2xs">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- Main Scrollable Content                                   -->
+    <!-- ========================================================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- ------------------------------------------------------- -->
+        <!-- 1. Buyer Storefront View                                -->
+        <!-- ------------------------------------------------------- -->
+        <section id="store-view" class="space-y-6 sm:space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-violet-950 to-emerald-950 text-white p-6 sm:p-10 shadow-lg border border-white/10">
+                <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-violet-500/25 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <span data-i18n="heroBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
+                        تشكيلة حديثة مختارة بعناية • Yass comerce
+                    </span>
+                    <h2 data-i18n="heroTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight">
+                        أفضل المنتجات بأعلى جودة وأفضل الأسعار
+                    </h2>
+                    <p data-i18n="heroDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        تصفح المنتجات المتوفرة حالياً وأضفها إلى السلة. يتم خصم الكميات وتسجيل الطلبات تلقائياً.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Search & Category Filter Controls -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <div class="relative w-full md:w-96">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"></i>
+                    <input type="text" id="store-search" placeholder="ابحث عن اسم المنتج..." class="w-full ps-10 pe-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white transition-all">
+                </div>
+
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Storefront Product Cards Grid -->
+            <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ------------------------------------------------------- -->
+        <!-- 2. Protected Seller Dashboard View                        -->
+        <!-- ------------------------------------------------------- -->
+        <section id="vendor-view" class="hidden space-y-6 sm:space-y-8">
+            <!-- Seller Top Bar -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <h2 data-i18n="vendorTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">لوحة تحكم البائع (المشتريات، المخزون، والطلبات)</h2>
+                    </div>
+                    <p data-i18n="vendorSubtitle" class="text-sm text-slate-500 mt-1">إدارة السلع المشتراة، مصدر شرائها، الكميات المتبقية، الأرباح المتوقعة، وطلبات الزبائن.</p>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                    <button type="button" id="btn-reset-demo" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="btnReset">استعادة التجريبي</span>
+                    </button>
+                    <button type="button" id="btn-lock-vendor" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="btnLock">قفل اللوحة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards: Capital Spent, Remaining Units, Retail Stock Value, Expected Profit, Orders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p data-i18n="statCapital" class="text-xs font-semibold text-slate-500 truncate">رأس المال المنفق</p>
+                        <h3 id="stat-total-cost" class="text-lg font-extrabold text-slate-900 mt-0.5 truncate">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="package" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p data-i18n="statStock" class="text-xs font-semibold text-slate-500 truncate">الوحدات المتبقية</p>
+                        <h3 id="stat-total-stock" class="text-lg font-extrabold text-slate-900 mt-0.5 truncate">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="tag" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p data-i18n="statSellValue" class="text-xs font-semibold text-slate-500 truncate">قيمة المخزون بسعر البيع</p>
+                        <h3 id="stat-sell-value" class="text-lg font-extrabold text-violet-700 mt-0.5 truncate">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p data-i18n="statProfit" class="text-xs font-semibold text-slate-500 truncate">الربح المتوقع</p>
+                        <h3 id="stat-expected-profit" class="text-lg font-extrabold text-emerald-600 mt-0.5 truncate">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p data-i18n="statOrders" class="text-xs font-semibold text-slate-500 truncate">طلبات الزبائن</p>
+                        <h3 id="stat-orders-count" class="text-lg font-extrabold text-emerald-700 mt-0.5 truncate">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Entry Form -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                <div class="bg-slate-50/90 px-6 py-4 border-b border-slate-200/80 flex items-center justify-between">
+                    <span class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-violet-700"></i>
+                        <span data-i18n="formTitle">تسجيل شراء سلعة جديدة للمخزون</span>
+                    </span>
+                    <span data-i18n="autoSave" class="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60">حفظ تلقائي</span>
+                </div>
+
+                <form id="add-product-form" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div>
+                        <label for="prod-name" data-i18n="lblName" class="block text-xs font-bold text-slate-700 mb-1.5">اسم السلعة *</label>
+                        <input type="text" id="prod-name" required placeholder="مثال: سماعات لاسلكية" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-category" data-i18n="lblCat" class="block text-xs font-bold text-slate-700 mb-1.5">الفئة *</label>
+                        <select id="prod-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="prod-source" data-i18n="lblSource" class="block text-xs font-bold text-slate-700 mb-1.5">من أين تم الشراء (المصدر) *</label>
+                        <input type="text" id="prod-source" required placeholder="مثال: الصين - قوانغتشو / مورد الجملة" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-qty" data-i18n="lblQty" class="block text-xs font-bold text-slate-700 mb-1.5">الكمية المشتراة *</label>
+                        <input type="number" id="prod-qty" min="1" required placeholder="25" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-buy-price" data-i18n="lblBuyPrice" class="block text-xs font-bold text-slate-700 mb-1.5">سعر الشراء للوحدة *</label>
+                        <input type="number" id="prod-buy-price" min="0" step="0.01" required placeholder="1600" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-sell-price" data-i18n="lblSellPrice" class="block text-xs font-bold text-slate-700 mb-1.5">سعر البيع للزبون *</label>
+                        <input type="number" id="prod-sell-price" min="0" step="0.01" required placeholder="2500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-date" data-i18n="lblDate" class="block text-xs font-bold text-slate-700 mb-1.5">تاريخ الشراء *</label>
+                        <input type="date" id="prod-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label for="prod-image" data-i18n="lblImg" class="block text-xs font-bold text-slate-700 mb-1.5">رابط صورة (اختياري)</label>
+                        <input type="text" id="prod-image" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-2">
+                        <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-600 hover:from-violet-700 hover:to-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span data-i18n="btnAddProd">إضافة السلعة إلى المخزون والمتجر</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Seller Inventory Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 data-i18n="tableTitle" class="font-bold text-slate-900 text-lg">جدول مشتريات البائع والمخزون</h3>
+                        <p data-i18n="tableSubtitle" class="text-xs text-slate-500">يعرض مصدر شراء كل سلعة، الكمية الأصلية، الكمية المتبقية، وتعديل المخزون السريع.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none"></i>
+                        <input type="text" id="vendor-search" placeholder="بحث في المخزون أو المصدر..." class="w-full ps-9 pe-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-bold">
+                                <th data-i18n="thProduct" class="py-3.5 px-4 text-start">السلعة</th>
+                                <th data-i18n="thSource" class="py-3.5 px-4 text-start">مصدر الشراء (من أين)</th>
+                                <th data-i18n="thDate" class="py-3.5 px-4 text-start">تاريخ الشراء</th>
+                                <th data-i18n="thInitialQty" class="py-3.5 px-4 text-center">الكمية الأصلية</th>
+                                <th data-i18n="thRemQty" class="py-3.5 px-4 text-center">المتبقي</th>
+                                <th data-i18n="thBuyPrice" class="py-3.5 px-4 text-start">سعر الشراء</th>
+                                <th data-i18n="thSellPrice" class="py-3.5 px-4 text-start">سعر البيع</th>
+                                <th data-i18n="thActions" class="py-3.5 px-4 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendor-inventory-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customer Orders Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <h3 data-i18n="ordersTitle" class="font-bold text-slate-900 text-lg">سجل طلبات الزبائن</h3>
+                        <span id="orders-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70">0</span>
+                    </div>
+                    <button type="button" id="btn-clear-delivered" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        <span data-i18n="btnClearDelivered">حذف الطلبات المُسلّمة</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-bold">
+                                <th data-i18n="thOrderId" class="py-3.5 px-4 text-start">رقم الطلب</th>
+                                <th data-i18n="thCustomer" class="py-3.5 px-4 text-start">الزبون والتوصيل</th>
+                                <th data-i18n="thOrderItems" class="py-3.5 px-4 text-start">السلع والكميات</th>
+                                <th data-i18n="thOrderTotal" class="py-3.5 px-4 text-start">الإجمالي</th>
+                                <th data-i18n="thOrderDate" class="py-3.5 px-4 text-start">التاريخ</th>
+                                <th data-i18n="thOrderStatus" class="py-3.5 px-4 text-center">الحالة</th>
+                                <th data-i18n="thActions" class="py-3.5 px-4 text-center">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendor-orders-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- Slide-over Shopping Cart Drawer & Delivery Checkout         -->
+    <!-- ========================================================= -->
+    <div id="cart-overlay" class="fixed inset-0 z-40 bg-slate-900/50 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 bottom-0 end-0 z-50 w-full max-w-md bg-white shadow-2xl border-s border-slate-200 flex flex-col translate-x-full rtl:-translate-x-full transition-transform duration-300">
+        <!-- Cart Header -->
+        <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-cart" class="w-5 h-5 text-violet-700"></i>
+                <h3 data-i18n="cartTitle" class="font-extrabold text-slate-900 text-lg">سلة المشتريات</h3>
+            </div>
+            <button type="button" id="close-cart-btn" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items + Customer Delivery Form -->
+        <div class="flex-grow overflow-y-auto p-5 space-y-5">
+            <div id="cart-items-container" class="space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                <h4 data-i18n="custInfoTitle" class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+                    <span>بيانات التوصيل لإتمام الطلب</span>
+                </h4>
+                <input type="text" id="cust-name" placeholder="الاسم الكامل *" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <input type="tel" id="cust-phone" placeholder="رقم الهاتف *" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <input type="text" id="cust-address" placeholder="العنوان / المدينة *" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+            </div>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-5 border-t border-slate-200 bg-slate-50/90 space-y-4">
+            <div class="flex items-center justify-between text-sm font-bold text-slate-600">
+                <span data-i18n="cartTotal">المجموع الكلي:</span>
+                <span id="cart-total-price" class="text-xl font-extrabold text-violet-700">0</span>
+            </div>
+            <button type="button" id="checkout-btn" disabled class="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-600 hover:from-violet-700 hover:to-emerald-700 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span data-i18n="btnCheckout">تأكيد وإرسال الطلب</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- PIN Verification Modal (#@12)                             -->
+    <!-- ========================================================= -->
+    <div id="pin-modal" class="fixed inset-0 z-50 bg-slate-900/60 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-5">
+            <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center mx-auto border border-violet-100">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+            </div>
+
+            <div class="space-y-1">
+                <h3 data-i18n="pinTitle" class="text-xl font-extrabold text-slate-900">دخول لوحة البائع</h3>
+                <p data-i18n="pinSubtitle" class="text-xs text-slate-500">أدخل الرمز السري للوصول إلى لوحة البائع</p>
+            </div>
+
+            <div class="space-y-2">
+                <input type="password" id="vendor-pin-input" autocomplete="off" placeholder="••••" class="w-full text-center tracking-widest text-xl font-extrabold py-3 px-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white">
+                <p id="pin-error-msg" data-i18n="pinError" class="text-xs text-rose-600 font-bold hidden">رمز الدخول غير صحيح، حاول مرة أخرى.</p>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="btn-pin-cancel" data-i18n="btnCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors cursor-pointer">إلغاء</button>
+                <button type="button" id="btn-pin-submit" data-i18n="btnEnter" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-emerald-600 hover:from-violet-700 hover:to-emerald-700 text-white font-bold text-sm shadow-2xs transition-all cursor-pointer">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Toast Notifications                                       -->
+    <!-- ========================================================= -->
+    <div id="toast-container" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+    <!-- ========================================================= -->
+    <!-- Footer                                                    -->
+    <!-- ========================================================= -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p data-i18n="footerText">Yass comerce © 2026 — منصة التجارة الإلكترونية وإدارة مخزون وطلبات البائع.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- Application Logic                                         -->
+    <!-- ========================================================= -->
+    <script>
+        // Storage keys and protected vendor PIN
+        const STORAGE_PRODUCTS_KEY = 'yass_comerce_products_v4';
+        const STORAGE_ORDERS_KEY = 'yass_comerce_orders_v4';
+        const STORAGE_LANG_KEY = 'yass_comerce_lang_v4';
+        const VENDOR_PIN = '#@12';
+
+        const CATEGORIES = ['إلكترونيات', 'مجوهرات', 'ملابس', 'أدوات', 'أخرى'];
+
+        const I18N = {
+            ar: {
+                dir: 'rtl',
+                subtitle: 'تسوق بذكاء وأدر مخزونك وطلباتك بوضوح',
+                navStore: 'المتجر',
+                navVendor: 'لوحة البائع',
+                heroBadge: 'تشكيلة حديثة مختارة بعناية • Yass comerce',
+                heroTitle: 'أفضل المنتجات بأعلى جودة وأفضل الأسعار',
+                heroDesc: 'تصفح المنتجات المتوفرة حالياً وأضفها إلى السلة. يتم خصم الكميات وتسجيل الطلبات تلقائياً.',
+                searchStorePlaceholder: 'ابحث عن اسم المنتج...',
+                catAll: 'الكل',
+                catElec: 'إلكترونيات',
+                catJewelry: 'مجوهرات',
+                catClothes: 'ملابس',
+                catTools: 'أدوات',
+                catOther: 'أخرى',
+                outOfStock: 'نفدت الكمية',
+                inStock: 'متوفر:',
+                unitPiece: 'قطعة',
+                btnAddCart: 'أضف إلى السلة',
+                noProductsTitle: 'لا توجد منتجات مطابقة',
+                noProductsDesc: 'جرّب تعديل كلمة البحث أو اختيار فئة أخرى.',
+                vendorTitle: 'لوحة تحكم البائع (المشتريات، المخزون، والطلبات)',
+                vendorSubtitle: 'إدارة السلع المشتراة، مصدر شرائها، الكميات المتبقية، الأرباح المتوقعة، وطلبات الزبائن.',
+                btnReset: 'استعادة التجريبي',
+                btnLock: 'قفل اللوحة',
+                statCapital: 'رأس المال المنفق',
+                statStock: 'الوحدات المتبقية',
+                statSellValue: 'قيمة المخزون بسعر البيع',
+                statProfit: 'الربح المتوقع',
+                statOrders: 'طلبات الزبائن',
+                formTitle: 'تسجيل شراء سلعة جديدة للمخزون',
+                autoSave: 'حفظ تلقائي',
+                lblName: 'اسم السلعة *',
+                phName: 'مثال: سماعات لاسلكية',
+                lblCat: 'الفئة *',
+                lblSource: 'من أين تم الشراء (المصدر) *',
+                phSource: 'مثال: الصين - قوانغتشو / مورد الجملة',
+                lblQty: 'الكمية المشتراة *',
+                lblBuyPrice: 'سعر الشراء للوحدة *',
+                lblSellPrice: 'سعر البيع للزبون *',
+                lblDate: 'تاريخ الشراء *',
+                lblImg: 'رابط صورة (اختياري)',
+                btnAddProd: 'إضافة السلعة إلى المخزون والمتجر',
+                tableTitle: 'جدول مشتريات البائع والمخزون',
+                tableSubtitle: 'يعرض مصدر شراء كل سلعة، الكمية الأصلية، الكمية المتبقية، وتعديل المخزون السريع.',
+                searchVendorPlaceholder: 'بحث في المخزون أو المصدر...',
+                thProduct: 'السلعة',
+                thSource: 'مصدر الشراء (من أين)',
+                thDate: 'تاريخ الشراء',
+                thInitialQty: 'الكمية الأصلية',
+                thRemQty: 'المتبقي',
+                thBuyPrice: 'سعر الشراء',
+                thSellPrice: 'سعر البيع',
+                thActions: 'إجراءات',
+                noVendorRows: 'لا توجد سلع مطابقة في المخزون',
+                ordersTitle: 'سجل طلبات الزبائن',
+                btnClearDelivered: 'حذف الطلبات المُسلّمة',
+                thOrderId: 'رقم الطلب',
+                thCustomer: 'الزبون والتوصيل',
+                thOrderItems: 'السلع والكميات',
+                thOrderTotal: 'الإجمالي',
+                thOrderDate: 'التاريخ',
+                thOrderStatus: 'الحالة',
+                statusPending: 'قيد الانتظار',
+                statusDelivered: 'تم التسليم',
+                noOrdersRows: 'لا توجد طلبات مسجلة حالياً',
+                cartTitle: 'سلة المشتريات',
+                cartEmptyTitle: 'سلتك فارغة حالياً',
+                cartEmptyDesc: 'أضف منتجات من المتجر للبدء بالطلب.',
+                custInfoTitle: 'بيانات التوصيل لإتمام الطلب',
+                phCustName: 'الاسم الكامل *',
+                phCustPhone: 'رقم الهاتف *',
+                phCustAddress: 'العنوان / المدينة *',
+                cartTotal: 'المجموع الكلي:',
+                btnCheckout: 'تأكيد وإرسال الطلب',
+                pinTitle: 'دخول لوحة البائع',
+                pinSubtitle: 'أدخل الرمز السري للوصول إلى لوحة البائع',
+                pinError: 'رمز الدخول غير صحيح، حاول مرة أخرى.',
+                btnCancel: 'إلغاء',
+                btnEnter: 'دخول',
+                footerText: 'Yass comerce © 2026 — منصة التجارة الإلكترونية وإدارة مخزون وطلبات البائع.',
+                currency: 'د.ج',
+                toastAddedCart: 'تمت إضافة المنتج إلى السلة',
+                toastMaxStock: 'تم الوصول إلى الحد الأقصى المتوفر في المخزون',
+                toastFillDelivery: 'يرجى إدخال الاسم الكامل ورقم الهاتف والعنوان',
+                toastOrderSubmitted: 'تم إرسال الطلب وتحديث المخزون بنجاح!',
+                toastUnlocked: 'تم فتح لوحة تحكم البائع',
+                toastLocked: 'تم قفل لوحة البائع',
+                toastProductAdded: 'تمت إضافة السلعة إلى المخزون والمتجر',
+                toastProductDeleted: 'تم حذف السلعة من المخزون',
+                toastOrderDeleted: 'تم حذف الطلب',
+                toastClearedDelivered: 'تم حذف الطلبات المُسلّمة',
+                toastDemoReset: 'تمت استعادة البيانات التجريبية'
+            },
+            fr: {
+                dir: 'ltr',
+                subtitle: 'Achetez malin, gérez stock et commandes simplement',
+                navStore: 'Boutique',
+                navVendor: 'Espace Vendeur',
+                heroBadge: 'Sélection moderne • Yass comerce',
+                heroTitle: 'Les meilleurs produits au meilleur prix',
+                heroDesc: 'Parcourez nos articles disponibles et ajoutez-les au panier. Le stock et les commandes se mettent à jour automatiquement.',
+                searchStorePlaceholder: 'Rechercher un produit...',
+                catAll: 'Tout',
+                catElec: 'Électronique',
+                catJewelry: 'Bijoux',
+                catClothes: 'Vêtements',
+                catTools: 'Outils',
+                catOther: 'Autres',
+                outOfStock: 'Rupture de stock',
+                inStock: 'En stock :',
+                unitPiece: 'pcs',
+                btnAddCart: 'Ajouter au panier',
+                noProductsTitle: 'Aucun produit trouvé',
+                noProductsDesc: 'Essayez un autre mot-clé ou une autre catégorie.',
+                vendorTitle: 'Tableau de bord Vendeur (Achats, Stock & Commandes)',
+                vendorSubtitle: 'Gérez les articles achetés, leur source, quantités restantes, bénéfices et commandes clients.',
+                btnReset: 'Réinitialiser démo',
+                btnLock: 'Verrouiller',
+                statCapital: 'Capital dépensé',
+                statStock: 'Unités restantes',
+                statSellValue: 'Valeur stock (Vente)',
+                statProfit: 'Bénéfice prévu',
+                statOrders: 'Commandes clients',
+                formTitle: 'Enregistrer un achat au stock',
+                autoSave: 'Sauvegarde auto',
+                lblName: 'Nom du produit *',
+                phName: 'Ex : Écouteurs sans fil',
+                lblCat: 'Catégorie *',
+                lblSource: 'Source d\'achat (Où acheté) *',
+                phSource: 'Ex : Chine - Guangzhou / Grossiste',
+                lblQty: 'Quantité achetée *',
+                lblBuyPrice: 'Prix d\'achat unitaire *',
+                lblSellPrice: 'Prix de vente client *',
+                lblDate: 'Date d\'achat *',
+                lblImg: 'URL image (optionnel)',
+                btnAddProd: 'Ajouter au stock et à la boutique',
+                tableTitle: 'Registre des achats vendeur & Stock',
+                tableSubtitle: 'Affiche la source d\'achat, quantité initiale, quantité restante et ajustement rapide.',
+                searchVendorPlaceholder: 'Rechercher produit ou source...',
+                thProduct: 'Produit',
+                thSource: 'Source d\'achat',
+                thDate: 'Date d\'achat',
+                thInitialQty: 'Qté initiale',
+                thRemQty: 'Restant',
+                thBuyPrice: 'Prix achat',
+                thSellPrice: 'Prix vente',
+                thActions: 'Actions',
+                noVendorRows: 'Aucun article trouvé dans le stock',
+                ordersTitle: 'Commandes clients',
+                btnClearDelivered: 'Supprimer livrées',
+                thOrderId: 'N° Commande',
+                thCustomer: 'Client & Livraison',
+                thOrderItems: 'Articles & Qtés',
+                thOrderTotal: 'Total',
+                thOrderDate: 'Date',
+                thOrderStatus: 'Statut',
+                statusPending: 'En attente',
+                statusDelivered: 'Livrée',
+                noOrdersRows: 'Aucune commande enregistrée pour le moment',
+                cartTitle: 'Panier',
+                cartEmptyTitle: 'Votre panier est vide',
+                cartEmptyDesc: 'Ajoutez des articles depuis la boutique pour commander.',
+                custInfoTitle: 'Informations de livraison',
+                phCustName: 'Nom complet *',
+                phCustPhone: 'Numéro de téléphone *',
+                phCustAddress: 'Adresse / Ville *',
+                cartTotal: 'Total :',
+                btnCheckout: 'Confirmer la commande',
+                pinTitle: 'Accès Espace Vendeur',
+                pinSubtitle: 'Entrez le code d\'accès pour ouvrir le tableau vendeur',
+                pinError: 'Code incorrect, veuillez réessayer.',
+                btnCancel: 'Annuler',
+                btnEnter: 'Entrer',
+                footerText: 'Yass comerce © 2026 — Plateforme e-commerce, stock et commandes vendeur.',
+                currency: 'DA',
+                toastAddedCart: 'Produit ajouté au panier',
+                toastMaxStock: 'Stock maximum disponible atteint',
+                toastFillDelivery: 'Veuillez saisir le nom, téléphone et adresse',
+                toastOrderSubmitted: 'Commande enregistrée et stock mis à jour !',
+                toastUnlocked: 'Espace vendeur déverrouillé',
+                toastLocked: 'Espace vendeur verrouillé',
+                toastProductAdded: 'Article ajouté au stock et à la boutique',
+                toastProductDeleted: 'Article supprimé du stock',
+                toastOrderDeleted: 'Commande supprimée',
+                toastClearedDelivered: 'Commandes livrées supprimées',
+                toastDemoReset: 'Données de démonstration restaurées'
+            },
+            en: {
+                dir: 'ltr',
+                subtitle: 'Shop smart, manage stock and orders clearly',
+                navStore: 'Store',
+                navVendor: 'Seller Dashboard',
+                heroBadge: 'Curated modern picks • Yass comerce',
+                heroTitle: 'Quality Products at Great Prices',
+                heroDesc: 'Browse available items and add them to your cart. Stock is deducted and orders are recorded automatically.',
+                searchStorePlaceholder: 'Search product name...',
+                catAll: 'All',
+                catElec: 'Electronics',
+                catJewelry: 'Jewelry',
+                catClothes: 'Clothing',
+                catTools: 'Tools',
+                catOther: 'Other',
+                outOfStock: 'Out of stock',
+                inStock: 'In stock:',
+                unitPiece: 'pcs',
+                btnAddCart: 'Add to Cart',
+                noProductsTitle: 'No matching products',
+                noProductsDesc: 'Try changing your search query or category filter.',
+                vendorTitle: 'Seller Dashboard (Purchases, Inventory & Orders)',
+                vendorSubtitle: 'Manage purchased goods, sourcing origins, remaining stock, expected profit, and customer orders.',
+                btnReset: 'Reset Demo',
+                btnLock: 'Lock Dashboard',
+                statCapital: 'Capital Spent',
+                statStock: 'Remaining Units',
+                statSellValue: 'Retail Stock Value',
+                statProfit: 'Expected Profit',
+                statOrders: 'Customer Orders',
+                formTitle: 'Record New Purchase to Inventory',
+                autoSave: 'Auto-saved',
+                lblName: 'Product Name *',
+                phName: 'e.g., Wireless Earbuds',
+                lblCat: 'Category *',
+                lblSource: 'Sourcing Origin (Where Bought) *',
+                phSource: 'e.g., China - Guangzhou / Wholesale Supplier',
+                lblQty: 'Quantity Bought *',
+                lblBuyPrice: 'Unit Buy Price *',
+                lblSellPrice: 'Customer Sell Price *',
+                lblDate: 'Purchase Date *',
+                lblImg: 'Image URL (Optional)',
+                btnAddProd: 'Add Item to Inventory & Store',
+                tableTitle: 'Seller Purchases & Inventory Table',
+                tableSubtitle: 'Displays each item sourcing origin, original qty, remaining qty, and quick stock adjustment.',
+                searchVendorPlaceholder: 'Search inventory or origin...',
+                thProduct: 'Product',
+                thSource: 'Sourcing Origin',
+                thDate: 'Purchase Date',
+                thInitialQty: 'Original Qty',
+                thRemQty: 'Remaining',
+                thBuyPrice: 'Buy Price',
+                thSellPrice: 'Sell Price',
+                thActions: 'Actions',
+                noVendorRows: 'No matching items in inventory',
+                ordersTitle: 'Customer Orders',
+                btnClearDelivered: 'Clear Delivered',
+                thOrderId: 'Order ID',
+                thCustomer: 'Customer & Delivery',
+                thOrderItems: 'Items & Quantities',
+                thOrderTotal: 'Total',
+                thOrderDate: 'Date',
+                thOrderStatus: 'Status',
+                statusPending: 'Pending',
+                statusDelivered: 'Delivered',
+                noOrdersRows: 'No customer orders recorded yet',
+                cartTitle: 'Shopping Cart',
+                cartEmptyTitle: 'Your cart is empty',
+                cartEmptyDesc: 'Add products from the store to place an order.',
+                custInfoTitle: 'Customer Delivery Details',
+                phCustName: 'Full Name *',
+                phCustPhone: 'Phone Number *',
+                phCustAddress: 'Address / City *',
+                cartTotal: 'Total Amount:',
+                btnCheckout: 'Confirm & Submit Order',
+                pinTitle: 'Seller Dashboard Access',
+                pinSubtitle: 'Enter the secret passcode to open the seller dashboard',
+                pinError: 'Incorrect passcode, please try again.',
+                btnCancel: 'Cancel',
+                btnEnter: 'Unlock',
+                footerText: 'Yass comerce © 2026 — E-Commerce, Seller Inventory & Customer Orders Platform.',
+                currency: 'DZD',
+                toastAddedCart: 'Added product to cart',
+                toastMaxStock: 'Maximum available stock reached',
+                toastFillDelivery: 'Please enter full name, phone number, and address',
+                toastOrderSubmitted: 'Order recorded and stock updated!',
+                toastUnlocked: 'Seller dashboard unlocked',
+                toastLocked: 'Seller dashboard locked',
+                toastProductAdded: 'Item added to inventory and store',
+                toastProductDeleted: 'Item deleted from inventory',
+                toastOrderDeleted: 'Order deleted',
+                toastClearedDelivered: 'Delivered orders cleared',
+                toastDemoReset: 'Demo data restored'
+            }
+        };
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'p_201',
+                name: 'سماعات بلوتوث ANC / Wireless ANC Headphones',
+                category: 'إلكترونيات',
+                source: 'الصين - قوانغتشو (Guangzhou Audio)',
+                initialQty: 25,
+                remainingQty: 17,
+                buyPrice: 2800,
+                sellPrice: 4300,
+                purchaseDate: '2026-11-20',
+                image: ''
+            },
+            {
+                id: 'p_202',
+                name: 'خاتم فضة عيار 925 / 925 Silver Ring',
+                category: 'مجوهرات',
+                source: 'تركيا - إسطنبول (Grand Bazaar)',
+                initialQty: 18,
+                remainingQty: 11,
+                buyPrice: 2400,
+                sellPrice: 3800,
+                purchaseDate: '2026-11-28',
+                image: ''
+            },
+            {
+                id: 'p_203',
+                name: 'سترة رياضية عصرية / Modern Windbreaker Jacket',
+                category: 'ملابس',
+                source: 'مورد الجملة - الجزائر العاصمة',
+                initialQty: 30,
+                remainingQty: 21,
+                buyPrice: 3200,
+                sellPrice: 4900,
+                purchaseDate: '2026-12-03',
+                image: ''
+            },
+            {
+                id: 'p_204',
+                name: 'طقم مفكات دقيقة 24 قطعة / 24-in-1 Precision Tool Kit',
+                category: 'أدوات',
+                source: 'سوق الجملة - العلمة',
+                initialQty: 22,
+                remainingQty: 15,
+                buyPrice: 1200,
+                sellPrice: 1950,
+                purchaseDate: '2026-12-07',
+                image: ''
+            }
+        ];
+
+        const DEFAULT_ORDERS = [
+            {
+                id: 'ORD-5104',
+                customerName: 'أمين بن علي / Amine Benali',
+                customerPhone: '0552 18 74 30',
+                customerAddress: 'المدية - وسط المدينة',
+                items: [
+                    { productId: 'p_201', name: 'سماعات بلوتوث ANC / Wireless ANC Headphones', qty: 2, price: 4300 }
+                ],
+                total: 8600,
+                date: '2026-12-09 16:15',
+                status: 'pending'
+            },
+            {
+                id: 'ORD-5105',
+                customerName: 'سارة حميدي / Sara Hamidi',
+                customerPhone: '0770 91 42 65',
+                customerAddress: 'البليدة - حي بن عاشور',
+                items: [
+                    { productId: 'p_202', name: 'خاتم فضة عيار 925 / 925 Silver Ring', qty: 1, price: 3800 }
+                ],
+                total: 3800,
+                date: '2026-12-10 08:40',
+                status: 'delivered'
+            }
+        ];
+
+        let currentLang = 'ar';
+        let products = [];
+        let orders = [];
+        let cart = [];
+        let selectedCategory = 'الكل';
+        let isVendorUnlocked = false;
+        let isOverlayOpen = false;
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+        }
+
+        function translateCategory(cat) {
+            if (cat === 'الكل') return t('catAll');
+            if (cat === 'إلكترونيات') return t('catElec');
+            if (cat === 'مجوهرات') return t('catJewelry');
+            if (cat === 'ملابس') return t('catClothes');
+            if (cat === 'أدوات') return t('catTools');
+            return t('catOther');
+        }
+
+        function formatMoney(amount) {
+            const num = Number(amount) || 0;
+            const locale = currentLang === 'ar' ? 'ar-DZ' : (currentLang === 'fr' ? 'fr-FR' : 'en-US');
+            return `${num.toLocaleString(locale)} ${t('currency')}`;
+        }
+
+        function getCategoryIcon(category) {
+            switch (category) {
+                case 'إلكترونيات': return 'headphones';
+                case 'مجوهرات': return 'gem';
+                case 'ملابس': return 'shirt';
+                case 'أدوات': return 'wrench';
+                default: return 'package';
+            }
+        }
+
+        function syncScrollLock() {
+            const pinVisible = !document.getElementById('pin-modal').classList.contains('hidden');
+            const cartVisible = !document.getElementById('cart-overlay').classList.contains('hidden');
+            isOverlayOpen = pinVisible || cartVisible;
+            document.body.classList.toggle('overlay-locked', isOverlayOpen);
+        }
+
+        function loadState() {
+            const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
+            if (savedLang && I18N[savedLang]) {
+                currentLang = savedLang;
+            }
+
+            try {
+                const rawProd = localStorage.getItem(STORAGE_PRODUCTS_KEY);
+                products = rawProd ? JSON.parse(rawProd) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                if (!Array.isArray(products) || products.length === 0) {
+                    products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                }
+            } catch (_) {
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            }
+
+            try {
+                const rawOrd = localStorage.getItem(STORAGE_ORDERS_KEY);
+                orders = rawOrd ? JSON.parse(rawOrd) : JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                if (!Array.isArray(orders)) {
+                    orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                }
+            } catch (_) {
+                orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+            }
+
+            saveProducts();
+            saveOrders();
+        }
+
+        function saveProducts() {
+            localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+        }
+
+        function saveOrders() {
+            localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showToast(message, variant = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg =
+                variant === 'error' ? 'bg-rose-600 text-white' :
+                variant === 'info' ? 'bg-slate-900 text-white' :
+                'bg-emerald-600 text-white';
+
+            el.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-opacity duration-200`;
+            el.textContent = message;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.classList.add('opacity-0');
+                setTimeout(() => el.remove(), 200);
+            }, 2600);
+        }
+
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            localStorage.setItem(STORAGE_LANG_KEY, lang);
+            applyTranslations();
+        }
+
+        function applyTranslations() {
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = t('dir');
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === currentLang;
+                btn.className = active
+                    ? 'lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-white text-violet-700 shadow-2xs cursor-pointer'
+                    : 'lang-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900 cursor-pointer';
+            });
+
+            document.getElementById('header-subtitle').textContent = t('subtitle');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.getAttribute('data-i18n'));
+            });
+
+            document.getElementById('store-search').placeholder = t('searchStorePlaceholder');
+            document.getElementById('vendor-search').placeholder = t('searchVendorPlaceholder');
+            document.getElementById('prod-name').placeholder = t('phName');
+            document.getElementById('prod-source').placeholder = t('phSource');
+            document.getElementById('cust-name').placeholder = t('phCustName');
+            document.getElementById('cust-phone').placeholder = t('phCustPhone');
+            document.getElementById('cust-address').placeholder = t('phCustAddress');
+
+            renderCategoryControls();
+            renderStorefront();
+            renderCartDrawer();
+            if (isVendorUnlocked) {
+                renderVendorDashboard();
+            }
+            refreshIcons();
+        }
+
+        function renderCategoryControls() {
+            const container = document.getElementById('category-filters');
+            const cats = ['الكل', ...CATEGORIES];
+            container.innerHTML = cats.map(cat => {
+                const active = selectedCategory === cat;
+                const cls = active
+                    ? 'bg-gradient-to-r from-violet-600 to-emerald-600 text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return `<button type="button" data-cat="${cat}" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${cls}">${translateCategory(cat)}</button>`;
+            }).join('');
+
+            container.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedCategory = btn.dataset.cat;
+                    renderCategoryControls();
+                    renderStorefront();
+                    refreshIcons();
+                });
+            });
+
+            const select = document.getElementById('prod-category');
+            const prev = select.value;
+            select.innerHTML = CATEGORIES.map(cat => `<option value="${cat}">${translateCategory(cat)}</option>`).join('');
+            if (CATEGORIES.includes(prev)) {
+                select.value = prev;
+            }
+        }
+
+        function showStoreView() {
+            document.getElementById('store-view').classList.remove('hidden');
+            document.getElementById('vendor-view').classList.add('hidden');
+            document.getElementById('cart-toggle-btn').classList.remove('hidden');
+
+            document.getElementById('btn-view-store').className = 'px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-violet-700 shadow-2xs flex items-center gap-1.5 cursor-pointer';
+            document.getElementById('btn-view-vendor').className = 'px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer';
+
+            renderStorefront();
+            refreshIcons();
+        }
+
+        function showVendorView() {
+            document.getElementById('store-view').classList.add('hidden');
+            document.getElementById('vendor-view').classList.remove('hidden');
+            document.getElementById('cart-toggle-btn').classList.add('hidden');
+            closeCartDrawer();
+
+            document.getElementById('btn-view-vendor').className = 'px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-violet-700 shadow-2xs flex items-center gap-1.5 cursor-pointer';
+            document.getElementById('btn-view-store').className = 'px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer';
+
+            renderVendorDashboard();
+            refreshIcons();
+        }
+
+        function openPinModal() {
+            if (isVendorUnlocked) {
+                showVendorView();
+                return;
+            }
+            const modal = document.getElementById('pin-modal');
+            const input = document.getElementById('vendor-pin-input');
+            const err = document.getElementById('pin-error-msg');
+            input.value = '';
+            err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            syncScrollLock();
+            refreshIcons();
+            setTimeout(() => input.focus(), 40);
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            syncScrollLock();
+        }
+
+        function submitPin() {
+            const input = document.getElementById('vendor-pin-input');
+            const err = document.getElementById('pin-error-msg');
+            if (input.value === VENDOR_PIN) {
+                isVendorUnlocked = true;
+                closePinModal();
+                showVendorView();
+                showToast(t('toastUnlocked'), 'success');
+            } else {
+                err.classList.remove('hidden');
+                input.focus();
+            }
+        }
+
+        function lockVendorDashboard() {
+            isVendorUnlocked = false;
+            showStoreView();
+            showToast(t('toastLocked'), 'info');
+        }
+
+        function renderStorefront() {
+            const grid = document.getElementById('store-products-grid');
+            const query = document.getElementById('store-search').value.trim().toLowerCase();
+
+            const filtered = products.filter(p => {
+                const matchCat = selectedCategory === 'الكل' || p.category === selectedCategory;
+                const matchQuery = !query ||
+                    p.name.toLowerCase().includes(query) ||
+                    translateCategory(p.category).toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200/80 space-y-2">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="package-search" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-extrabold text-slate-800 text-base">${t('noProductsTitle')}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">${t('noProductsDesc')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const rem = Number(p.remainingQty) || 0;
+                const out = rem <= 0;
+                const icon = getCategoryIcon(p.category);
+                const validImg = p.image && (p.image.startsWith('https://') || p.image.startsWith('http://'));
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="h-44 bg-gradient-to-br from-violet-50 via-slate-50 to-emerald-50 relative flex items-center justify-center overflow-hidden">
+                                ${validImg
+                                    ? `<img src="${p.image}" alt="${p.name}" onerror="this.remove();" class="w-full h-full object-cover">`
+                                    : `<i data-lucide="${icon}" class="w-12 h-12 text-violet-700/75"></i>`
+                                }
+                                <span class="absolute top-3 start-3 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-violet-700 border border-violet-100">
+                                    ${translateCategory(p.category)}
+                                </span>
+                                <span class="absolute bottom-3 end-3 px-2.5 py-1 rounded-lg text-xs font-extrabold ${out ? 'bg-rose-600 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'}">
+                                    ${out ? t('outOfStock') : `${t('inStock')} ${rem} ${t('unitPiece')}`}
+                                </span>
+                            </div>
+
+                            <div class="p-5">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base line-clamp-2 min-h-[2.75rem]">${p.name}</h3>
+                                <p class="text-lg sm:text-xl font-extrabold text-violet-700 mt-2">${formatMoney(p.sellPrice)}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5">
+                            <button type="button" data-add-id="${p.id}" ${out ? 'disabled' : ''} class="add-cart-btn w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${out ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-violet-600 to-emerald-600 hover:from-violet-700 hover:to-emerald-700 text-white shadow-2xs cursor-pointer'}">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                <span>${out ? t('outOfStock') : t('btnAddCart')}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.add-cart-btn').forEach(btn => {
+                btn.addEventListener('click', () => addToCart(btn.dataset.addId));
+            });
+        }
+
+        function openCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            overlay.classList.remove('hidden');
+            drawer.classList.remove('translate-x-full', 'rtl:-translate-x-full');
+            syncScrollLock();
+            renderCartDrawer();
+            refreshIcons();
+        }
+
+        function closeCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            drawer.classList.add('translate-x-full', 'rtl:-translate-x-full');
+            overlay.classList.add('hidden');
+            syncScrollLock();
+        }
+
+        function addToCart(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod || (Number(prod.remainingQty) || 0) <= 0) return;
+
+            const existing = cart.find(i => i.productId === productId);
+            const currentQty = existing ? existing.qty : 0;
+
+            if (currentQty + 1 > prod.remainingQty) {
+                showToast(t('toastMaxStock'), 'error');
+                return;
+            }
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ productId, qty: 1 });
+            }
+
+            renderCartDrawer();
+            refreshIcons();
+            showToast(t('toastAddedCart'), 'success');
+        }
+
+        function changeCartQty(productId, delta) {
+            const idx = cart.findIndex(i => i.productId === productId);
+            if (idx === -1) return;
+
+            const prod = products.find(p => p.id === productId);
+            if (!prod) {
+                cart.splice(idx, 1);
+                renderCartDrawer();
+                return;
+            }
+
+            const next = cart[idx].qty + delta;
+            if (next <= 0) {
+                cart.splice(idx, 1);
+            } else if (next > prod.remainingQty) {
+                showToast(t('toastMaxStock'), 'error');
+                return;
+            } else {
+                cart[idx].qty = next;
+            }
+
+            renderCartDrawer();
+            refreshIcons();
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(i => i.productId !== productId);
+            renderCartDrawer();
+            refreshIcons();
+        }
+
+        function renderCartDrawer() {
+            cart = cart
+                .map(i => {
+                    const p = products.find(prod => prod.id === i.productId);
+                    if (!p || (Number(p.remainingQty) || 0) <= 0) return null;
+                    return { productId: i.productId, qty: Math.min(i.qty, Number(p.remainingQty)) };
+                })
+                .filter(Boolean);
+
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const totalEl = document.getElementById('cart-total-price');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            let totalUnits = 0;
+            let totalAmount = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-slate-400 space-y-2">
+                        <i data-lucide="shopping-bag" class="w-11 h-11 mx-auto opacity-50"></i>
+                        <p class="font-bold text-slate-700 text-sm">${t('cartEmptyTitle')}</p>
+                        <p class="text-xs">${t('cartEmptyDesc')}</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                checkoutBtn.disabled = false;
+                container.innerHTML = cart.map(i => {
+                    const p = products.find(prod => prod.id === i.productId);
+                    const sub = (Number(p.sellPrice) || 0) * i.qty;
+                    totalUnits += i.qty;
+                    totalAmount += sub;
+
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${p.name}</h4>
+                                <p class="text-xs font-extrabold text-violet-700 mt-0.5">${formatMoney(sub)}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-dec="${p.id}" class="cart-dec w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center cursor-pointer">-</button>
+                                <span class="w-6 text-center text-xs font-extrabold">${i.qty}</span>
+                                <button type="button" data-inc="${p.id}" class="cart-inc w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center cursor-pointer">+</button>
+                                <button type="button" data-rm="${p.id}" class="cart-rm w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.cart-dec').forEach(b => b.addEventListener('click', () => changeCartQty(b.dataset.dec, -1)));
+                container.querySelectorAll('.cart-inc').forEach(b => b.addEventListener('click', () => changeCartQty(b.dataset.inc, 1)));
+                container.querySelectorAll('.cart-rm').forEach(b => b.addEventListener('click', () => removeCartItem(b.dataset.rm)));
+            }
+
+            badge.textContent = totalUnits;
+            totalEl.textContent = formatMoney(totalAmount);
+        }
+
+        function handleCheckout() {
+            if (cart.length === 0) return;
+
+            const nameEl = document.getElementById('cust-name');
+            const phoneEl = document.getElementById('cust-phone');
+            const addrEl = document.getElementById('cust-address');
+
+            const customerName = nameEl.value.trim();
+            const customerPhone = phoneEl.value.trim();
+            const customerAddress = addrEl.value.trim();
+
+            if (!customerName || !customerPhone || !customerAddress) {
+                showToast(t('toastFillDelivery'), 'error');
+                return;
+            }
+
+            const items = [];
+            let total = 0;
+
+            cart.forEach(item => {
+                const p = products.find(prod => prod.id === item.productId);
+                if (!p) return;
+                const qty = Math.min(item.qty, Number(p.remainingQty) || 0);
+                if (qty <= 0) return;
+
+                p.remainingQty = Math.max(0, (Number(p.remainingQty) || 0) - qty);
+                const price = Number(p.sellPrice) || 0;
+                total += price * qty;
+                items.push({ productId: p.id, name: p.name, qty, price });
+            });
+
+            if (items.length === 0) return;
+
+            const d = new Date();
+            const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+            orders.unshift({
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                customerName,
+                customerPhone,
+                customerAddress,
+                items,
+                total,
+                date: dateStr,
+                status: 'pending'
+            });
+
+            cart = [];
+            saveProducts();
+            saveOrders();
+
+            nameEl.value = '';
+            phoneEl.value = '';
+            addrEl.value = '';
+
+            closeCartDrawer();
+            renderStorefront();
+            renderCartDrawer();
+            if (isVendorUnlocked) {
+                renderVendorDashboard();
+            }
+            refreshIcons();
+            showToast(t('toastOrderSubmitted'), 'success');
+        }
+
+        function renderVendorDashboard() {
+            let capitalSpent = 0;
+            let remainingUnits = 0;
+            let retailStockValue = 0;
+            let expectedProfit = 0;
+
+            products.forEach(p => {
+                const initQty = Number(p.initialQty) || 0;
+                const remQty = Number(p.remainingQty) || 0;
+                const buy = Number(p.buyPrice) || 0;
+                const sell = Number(p.sellPrice) || 0;
+
+                capitalSpent += buy * initQty;
+                remainingUnits += remQty;
+                retailStockValue += sell * remQty;
+                expectedProfit += (sell - buy) * initQty;
+            });
+
+            document.getElementById('stat-total-cost').textContent = formatMoney(capitalSpent);
+            document.getElementById('stat-total-stock').textContent = `${remainingUnits} ${t('unitPiece')}`;
+            document.getElementById('stat-sell-value').textContent = formatMoney(retailStockValue);
+            document.getElementById('stat-expected-profit').textContent = formatMoney(expectedProfit);
+            document.getElementById('stat-orders-count').textContent = String(orders.length);
+
+            renderVendorInventoryTable();
+            renderVendorOrdersTable();
+        }
+
+        function renderVendorInventoryTable() {
+            const tbody = document.getElementById('vendor-inventory-table');
+            const query = document.getElementById('vendor-search').value.trim().toLowerCase();
+
+            const filtered = products.filter(p => {
+                if (!query) return true;
+                return p.name.toLowerCase().includes(query) ||
+                    p.source.toLowerCase().includes(query) ||
+                    translateCategory(p.category).toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-10 text-center text-slate-400 text-xs sm:text-sm">${t('noVendorRows')}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const init = Number(p.initialQty) || 0;
+                const rem = Number(p.remainingQty) || 0;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${p.name}</div>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-50 text-violet-700">${translateCategory(p.category)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <span>${p.source}</span>
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${p.purchaseDate || '-'}</td>
+                        <td class="py-3.5 px-4 text-center font-bold text-slate-700 text-xs sm:text-sm">${init}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="font-extrabold text-xs sm:text-sm ${rem <= 3 ? 'text-rose-600' : 'text-emerald-700'}">${rem}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs font-semibold text-slate-600 whitespace-nowrap">${formatMoney(p.buyPrice)}</td>
+                        <td class="py-3.5 px-4 text-xs font-extrabold text-violet-700 whitespace-nowrap">${formatMoney(p.sellPrice)}</td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" data-adj="${p.id}" data-delta="-1" class="adj-btn w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">-</button>
+                                <button type="button" data-adj="${p.id}" data-delta="1" class="adj-btn w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">+</button>
+                                <button type="button" data-del="${p.id}" class="del-prod-btn w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 inline-flex items-center justify-center cursor-pointer">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.adj-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const prod = products.find(x => x.id === btn.dataset.adj);
+                    if (!prod) return;
+                    const delta = Number(btn.dataset.delta);
+                    const nextRem = Math.max(0, (Number(prod.remainingQty) || 0) + delta);
+                    prod.remainingQty = nextRem;
+                    if (nextRem > (Number(prod.initialQty) || 0)) {
+                        prod.initialQty = nextRem;
+                    }
+                    saveProducts();
+                    renderVendorDashboard();
+                    renderStorefront();
+                    renderCartDrawer();
+                    refreshIcons();
+                });
+            });
+
+            tbody.querySelectorAll('.del-prod-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    products = products.filter(x => x.id !== btn.dataset.del);
+                    saveProducts();
+                    renderVendorDashboard();
+                    renderStorefront();
+                    renderCartDrawer();
+                    refreshIcons();
+                    showToast(t('toastProductDeleted'), 'info');
+                });
+            });
+        }
+
+        function renderVendorOrdersTable() {
+            const tbody = document.getElementById('vendor-orders-table');
+            document.getElementById('orders-count-badge').textContent = String(orders.length);
+
+            if (orders.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400 text-xs sm:text-sm">${t('noOrdersRows')}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = orders.map(o => {
+                const delivered = o.status === 'delivered';
+                const statusBadge = delivered
+                    ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70">${t('statusDelivered')}</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-50 text-amber-700 border border-amber-200/70">${t('statusPending')}</span>`;
+
+                const itemsHtml = (o.items || []).map(item => `
+                    <div class="text-xs text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg mb-1 flex items-center justify-between gap-2">
+                        <span class="font-semibold truncate">${item.name}</span>
+                        <span class="font-extrabold text-violet-700 shrink-0">×${item.qty}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4 font-extrabold text-xs text-slate-900 whitespace-nowrap">${o.id}</td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <div class="font-bold text-slate-900">${o.customerName}</div>
+                            <div class="text-emerald-700 font-semibold mt-0.5">${o.customerPhone}</div>
+                            <div class="text-slate-500 mt-0.5">${o.customerAddress}</div>
+                        </td>
+                        <td class="py-3.5 px-4 max-w-xs">${itemsHtml}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-xs text-slate-900 whitespace-nowrap">${formatMoney(o.total)}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${o.date}</td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <button type="button" data-status-id="${o.id}" class="status-toggle-btn cursor-pointer hover:scale-105 transition-transform">
+                                ${statusBadge}
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button type="button" data-del-order="${o.id}" class="del-order-btn w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-50 inline-flex items-center justify-center cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('.status-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ord = orders.find(x => x.id === btn.dataset.statusId);
+                    if (!ord) return;
+                    ord.status = ord.status === 'delivered' ? 'pending' : 'delivered';
+                    saveOrders();
+                    renderVendorOrdersTable();
+                    refreshIcons();
+                });
+            });
+
+            tbody.querySelectorAll('.del-order-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    orders = orders.filter(x => x.id !== btn.dataset.delOrder);
+                    saveOrders();
+                    renderVendorDashboard();
+                    refreshIcons();
+                    showToast(t('toastOrderDeleted'), 'info');
+                });
+            });
+        }
+
+        function bindEvents() {
+            document.getElementById('brand-logo').addEventListener('click', showStoreView);
+            document.getElementById('btn-view-store').addEventListener('click', showStoreView);
+            document.getElementById('btn-view-vendor').addEventListener('click', openPinModal);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+            });
+
+            document.getElementById('store-search').addEventListener('input', () => {
+                renderStorefront();
+                refreshIcons();
+            });
+
+            document.getElementById('vendor-search').addEventListener('input', () => {
+                renderVendorInventoryTable();
+                refreshIcons();
+            });
+
+            document.getElementById('cart-toggle-btn').addEventListener('click', openCartDrawer);
+            document.getElementById('close-cart-btn').addEventListener('click', closeCartDrawer);
+            document.getElementById('cart-overlay').addEventListener('click', closeCartDrawer);
+            document.getElementById('checkout-btn').addEventListener('click', handleCheckout);
+
+            document.getElementById('btn-pin-cancel').addEventListener('click', closePinModal);
+            document.getElementById('btn-pin-submit').addEventListener('click', submitPin);
+            document.getElementById('vendor-pin-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitPin();
+                } else if (e.key === 'Escape') {
+                    closePinModal();
+                }
+            });
+
+            document.getElementById('btn-lock-vendor').addEventListener('click', lockVendorDashboard);
+
+            document.getElementById('btn-reset-demo').addEventListener('click', () => {
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+                cart = [];
+                saveProducts();
+                saveOrders();
+                renderVendorDashboard();
+                renderStorefront();
+                renderCartDrawer();
+                refreshIcons();
+                showToast(t('toastDemoReset'), 'success');
+            });
+
+            document.getElementById('btn-clear-delivered').addEventListener('click', () => {
+                orders = orders.filter(x => x.status !== 'delivered');
+                saveOrders();
+                renderVendorDashboard();
+                refreshIcons();
+                showToast(t('toastClearedDelivered'), 'info');
+            });
+
+            document.getElementById('add-product-form').addEventListener('submit', e => {
+                e.preventDefault();
+
+                const name = document.getElementById('prod-name').value.trim();
+                const category = document.getElementById('prod-category').value;
+                const source = document.getElementById('prod-source').value.trim();
+                const qty = parseInt(document.getElementById('prod-qty').value, 10);
+                const buyPrice = parseFloat(document.getElementById('prod-buy-price').value);
+                const sellPrice = parseFloat(document.getElementById('prod-sell-price').value);
+                const purchaseDate = document.getElementById('prod-date').value;
+                const image = document.getElementById('prod-image').value.trim();
+
+                if (!name || !source || isNaN(qty) || qty < 1 || isNaN(buyPrice) || isNaN(sellPrice)) {
+                    return;
+                }
+
+                products.unshift({
+                    id: 'p_' + Date.now(),
+                    name,
+                    category,
+                    source,
+                    initialQty: qty,
+                    remainingQty: qty,
+                    buyPrice,
+                    sellPrice,
+                    purchaseDate,
+                    image
+                });
+
+                saveProducts();
+                e.target.reset();
+                document.getElementById('prod-date').valueAsDate = new Date();
+
+                renderVendorDashboard();
+                renderStorefront();
+                renderCartDrawer();
+                refreshIcons();
+                showToast(t('toastProductAdded'), 'success');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            const dateInput = document.getElementById('prod-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.valueAsDate = new Date();
+            }
+            bindEvents();
+            applyTranslations();
+        });
+    </script>
+</body>
+</html>
